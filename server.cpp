@@ -1,26 +1,43 @@
+#include <arpa/inet.h>
+#include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <cstdio>
 #include <iostream>
 
 int main() {
-    int s1 = socket(AF_INET, SOCK_STREAM, .0);  // AF_INET - IPv4
-    int s2 = socket(AF_INET, SOCK_STREAM, .0);  // SOCK_STREAM - TCP ; SOCK_DGRAM - UDP
-    int s3 = socket(AF_INET, SOCK_STREAM, .0);  // .0 - Tells to take defaulr for prev two choice
+    int serverSocket =
+        socket(AF_INET, SOCK_STREAM, 0);  // AF_INET - IPv4;SOCK_STREAM - TCP ; SOCK_DGRAM - UDP ;.0
+                                          // - take default for prev two choice
 
-    std::cout << s1 << std::endl;
-    std::cout << s2 << std::endl;
-    std::cout << s3 << std::endl;
+    if (serverSocket == -1) {
+        perror("Socket Creation failed");
+        return 1;
+    }
 
-    close(s2);
+    sockaddr_in address{};
 
-    int s4 = socket(AF_INET, SOCK_STREAM, .0);
+    address.sin_family = AF_INET;
+    address.sin_port = htons(5000);
 
-    std::cout << s4 << std::endl;
+    inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
 
-    close(s1);
-    close(s3);
-    close(s4);
+    int result = bind(serverSocket, reinterpret_cast<sockaddr*>(&address), sizeof(address));
+
+    if (result == -1) {
+        perror("Binding failed");
+        close(serverSocket);
+        return 1;
+    }
+
+    std::cout << "Socket Successfully Bound!" << std::endl;
+
+    std::cout << "Press Enter to close the socket." << std::endl;
+
+    std::cin.get();
+
+    close(serverSocket);
 
     return 0;
 }
