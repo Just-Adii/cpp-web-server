@@ -4,6 +4,7 @@
 #include <unistd.h>
 
 #include <cstdio>
+#include <cstring>
 #include <iostream>
 
 int main() {
@@ -53,6 +54,37 @@ int main() {
     std::cout << "Client Socket: " << clientsocket << std::endl;
     std::cout << "Client connected!" << std::endl;
 
+    // Receiving
+
+    char buffer[1024];
+
+    ssize_t bytesReceived = recv(clientsocket, buffer, sizeof(buffer), 0);
+    if (bytesReceived > 0) {
+        std::cout.write(buffer, bytesReceived);
+        std::cout << std::endl;
+    } else if (bytesReceived == 0) {
+        std::cout << "Client finsished sending." << std::endl;
+        close(clientsocket);
+        close(serverSocket);
+
+        return 0;
+    } else {
+        perror("Receiving failed");
+        close(clientsocket);
+        close(serverSocket);
+        return 1;
+    }
+    // Sending
+    char message[] = "Hello Client!";
+    ssize_t byteSent = send(clientsocket, message, strlen(message), 0);
+    if (byteSent == -1) {
+        perror("Sending Failed!");
+        close(clientsocket);
+        close(serverSocket);
+
+        return 1;
+    }
+    // Sending Done
     std::cin.get();
 
     close(clientsocket);
