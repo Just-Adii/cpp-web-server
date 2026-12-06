@@ -30,13 +30,32 @@ int main() {
         close(serverSocket);
         return 1;
     }
+    result = listen(serverSocket, 5);
 
-    std::cout << "Socket Successfully Bound!" << std::endl;
+    if (result == -1) {
+        perror("Failed to listen");
+        close(serverSocket);
+        return 1;
+    }
+    std::cout << "Server listening on port 5000" << std::endl;
 
-    std::cout << "Press Enter to close the socket." << std::endl;
+    std::cout << "Server socket: " << serverSocket << std::endl;
+    std::cout << "Waiting for client..." << std::endl;
+
+    int clientsocket = accept(serverSocket, nullptr, nullptr);
+
+    if (clientsocket == -1) {
+        perror("Connection failed");
+        close(serverSocket);
+        return 1;
+    }
+
+    std::cout << "Client Socket: " << clientsocket << std::endl;
+    std::cout << "Client connected!" << std::endl;
 
     std::cin.get();
 
+    close(clientsocket);
     close(serverSocket);
 
     return 0;
